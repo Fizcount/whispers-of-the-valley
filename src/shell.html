@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Whispers of the Valley</title>
+<style>
+@font-face{font-family:pix;src:url(__FONT__)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#141b1b;color:#fdf1dc;font:16px/1.5 Georgia,'Palatino Linotype',serif;user-select:none;-webkit-user-select:none;touch-action:none}
+[hidden]{display:none!important}
+#world{position:fixed;inset:0;image-rendering:pixelated;touch-action:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 40% 30%,rgba(255,214,140,.08),transparent 55%,rgba(10,8,20,.45))}
+button{font:inherit;color:#fdf1dc;background:#5a3b32;border:2px solid #c98a62;border-radius:6px;padding:7px 14px;cursor:pointer;transition:background .2s,transform .1s}
+button:hover{background:#7a4f3e}button:active{transform:scale(.96)}button:disabled{opacity:.4;cursor:default}
+#hud>*{position:fixed}
+#info{left:10px;top:max(10px,env(safe-area-inset-top));max-width:min(440px,62vw);text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none;font-size:13px}
+#obj{font-size:15px;color:#ffe3a3}
+#menu{right:8px;top:max(8px,env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:44vw}
+#menu button{padding:4px 9px;font-size:13px;background:#2b1f24cc}
+#hearts{left:10px;bottom:170px;display:flex}#hearts i{width:32px;height:32px;background-size:160px 32px;image-rendering:pixelated}
+#pad{left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#2b1f2466;border:2px solid #fdf1dc55;touch-action:none;display:none}
+#knob{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#fdf1dcaa;pointer-events:none}
+#act{right:20px;bottom:max(28px,env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;opacity:.3;background:#5a3b32dd;touch-action:none;display:none;font-size:20px}
+#act.on{opacity:1}
+#actlbl{right:18px;bottom:112px;background:#2b1f24dd;border:1px solid #c98a62;border-radius:5px;padding:3px 10px;font-size:14px;pointer-events:none}
+@media (pointer:coarse){#pad,#act{display:block}}
+@media (pointer:fine){#actlbl{right:auto;left:50%;bottom:24px;transform:translateX(-50%)}#actlbl::before{content:'E  ';color:#ffe3a3;font-weight:bold}}
+#dlg{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,96vw);max-height:80vh;overflow:auto;background:#2b1f24f2;border:3px solid #c98a62;border-radius:10px;padding:14px 16px;display:flex;gap:14px;z-index:5;cursor:pointer;animation:rise .25s}
+#face{width:72px;height:72px;background:#56704a;border:2px solid #c98a62;border-radius:8px;image-rendering:pixelated;flex:none}
+#dlg>div{flex:1;min-width:0}#who{color:#ffe3a3;font-weight:bold}#line{min-height:3em}.narr{font-style:italic;color:#e8dccb}
+#choices button{display:block;width:100%;text-align:left;margin-top:6px}.q{margin-top:8px;color:#ffe3a3}
+#more{text-align:right;font-size:12px;opacity:.6}
+#modal{position:fixed;inset:0;background:#100b12b0;display:flex;align-items:center;justify-content:center;z-index:6;animation:fadein .2s}
+#panel{width:min(760px,96vw);max-height:92vh;overflow:auto;background:#3a2a2c;border:3px solid #c98a62;border-radius:12px;padding:14px 18px;touch-action:pan-y;overscroll-behavior:contain}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;align-items:center}nav button{font-size:14px;padding:4px 10px}nav button.on{background:#a5663f}nav .x{margin-left:auto}
+.paper{background:#f6e7c8;color:#3b2a22;border-radius:6px;padding:14px 22px;box-shadow:inset 0 0 40px #b98a5066}.paper h3{margin:12px 0 2px;border-bottom:1px solid #b98a50}.paper p{margin:6px 0 12px}
+.todo{color:#8a3b22;font-weight:bold}.dim{opacity:.6;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.slot{background:#2b1f24;border-radius:8px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:14px}
+.ic{width:32px;height:32px;image-rendering:pixelated}.face{width:64px;height:64px;image-rendering:pixelated;background:#8aa06a;border-radius:8px;flex:none}.thumb{width:120px;height:auto;image-rendering:pixelated;border:2px solid #8a6248;border-radius:4px}
+.row{display:flex;gap:12px;align-items:center;margin:8px 0}.row>div{flex:1}.ok{color:#b8e08a}.no{color:#ff9d85}.pips{color:#d14b34;letter-spacing:1px}.pips span{opacity:.35}
+.bar{position:relative;background:#2b1f24;border-radius:5px;margin:6px 0;height:26px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:#6b8a3c}.bar span{position:relative;z-index:1;padding-left:10px;text-transform:capitalize}
+.world{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.world button{display:flex;flex-direction:column;align-items:center;font-size:13px;padding:6px}.world button.on{border-color:#ffe3a3;border-width:4px}.world .thumb{width:100%;max-width:150px}
+label{display:flex;justify-content:space-between;gap:12px;margin:8px 0;align-items:center}input[type=range]{width:55%;touch-action:pan-x}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#1b122855,#1b1228aa);text-align:center;z-index:4;padding:12px}
+#title h1{font:clamp(26px,7vw,64px)/1.1 pix,Georgia,serif;margin:0;color:#ffe3a3;text-shadow:0 4px 0 #5a3b32,0 6px 18px #000}
+#title p{margin:0 0 14px;font-style:italic;text-shadow:0 1px 4px #000}#title button{width:240px}
+#toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;gap:5px;align-items:center;width:max-content;max-width:92vw}
+#toasts div{background:#2b1f24ee;border:1px solid #c98a62;border-radius:6px;padding:4px 12px;font-size:14px;display:flex;gap:8px;align-items:center;animation:rise .3s}#toasts img{width:20px;height:20px;image-rendering:pixelated}
+#banner,#card{position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;opacity:0;text-align:center;text-shadow:0 2px 6px #000,0 0 3px #000;z-index:3}
+#banner{top:15%;width:90vw;font-size:24px;letter-spacing:2px}#banner.on{animation:show 2.6s}
+#card{top:30%;width:min(560px,92vw);background:#1b1228dd;border-radius:10px;padding:10px 20px}#card h2{margin:4px 0;color:#ffe3a3}#card.on{animation:show 7s}
+#fish{position:fixed;right:110px;top:25%;z-index:4;text-align:center;touch-action:none}
+#fishmsg{max-width:200px;background:#2b1f24ee;border-radius:6px;padding:4px 10px;margin-bottom:8px;font-size:14px}
+#gauge{display:flex;gap:6px;justify-content:center;height:190px}#track,#meter{position:relative;border:2px solid #c98a62;background:#2b1f24;border-radius:5px;overflow:hidden}#track{width:34px}#meter{width:10px}
+#zone{position:absolute;left:0;right:0;background:#8fc8d877}#float{position:absolute;left:8px;width:14px;height:11px;background:#d14b34;border-radius:4px}#prog{position:absolute;left:0;right:0;bottom:0;background:#b8e08a}
+#fade{position:fixed;inset:0;background:#0c0912;opacity:0;pointer-events:none;transition:opacity .38s;z-index:8}
+#load{position:fixed;inset:0;background:#141b1b;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9}#load b{width:220px;height:10px;border:2px solid #c98a62;display:block;margin-top:10px}#load i{display:block;height:100%;width:0;background:#ffe3a3}
+#error{position:fixed;left:8px;right:8px;top:8px;background:#7a2a20;padding:10px;border-radius:6px;z-index:10}
+.ending{text-align:center}.ending button{margin:5px}
+@keyframes rise{from{opacity:0;translate:0 8px}}@keyframes fadein{from{opacity:0}}@keyframes show{0%,100%{opacity:0}12%,82%{opacity:1}}
+</style></head><body>
+<canvas id="world"></canvas><div id="vig"></div>
+<div id="hud" hidden>
+ <div id="info"><div id="clock"></div><div id="obj"></div></div>
+ <div id="menu"><button id="bBag">Bag</button><button id="bCraft">Craft</button><button id="bJou">Journal</button><button id="bMap">Map</button><button id="bMenu">Menu</button></div>
+ <div id="hearts" hidden></div><div id="pad"><div id="knob"></div></div><button id="act" aria-label="Interact">✦</button><div id="actlbl" hidden></div>
+</div>
+<div id="fish" hidden><div id="fishmsg"></div><div id="gauge"><div id="track"><div id="zone"></div><div id="float"></div></div><div id="meter"><div id="prog"></div></div></div></div>
+<div id="dlg" hidden><img id="face" alt=""><div><div id="who"></div><div id="line"></div><div id="choices"></div><div id="more">▼ E / tap</div></div></div>
+<div id="title" hidden><h1>Whispers of<br>the Valley</h1><p>A quiet story about what we choose to remember.</p>
+ <button id="cont">Continue</button><button id="new">New game</button><button id="opts">Settings and saves</button><button id="ends">Ending collection</button><small class="dim">Headphones recommended</small></div>
+<div id="banner"></div><div id="card"></div><div id="toasts"></div>
+<div id="modal" hidden><div id="panel"></div></div>
+<div id="fade"></div><div id="load">Waking the valley…<b><i></i></b></div><div id="error" hidden></div>
+<noscript>This game needs JavaScript.</noscript>
+<script>__SCRIPT__</script>
+</body></html>
