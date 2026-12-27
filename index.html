@@ -262,6 +262,26 @@ const CHAT={
  lyra:['Still holding. Don\'t look like that.','Tell me what the snow is doing.','You light the north one last.']
 };
 
+/* Narrative expansion: existing interactions only. */
+const STORY_SCENES = [
+ ['|The lamps are not all lit. One dark window watches you from the end of the lane.','Maren|If you hear singing after midnight, do not follow it. Not because it is dangerous. Because you might know the words.'],
+ ['|Bram presses a bent nail into your palm. It is warm from his hand.','Bram|A roof is a promise. You mend it, and somebody gets to sleep through the rain.','|Under the drawing, a second line of charcoal: the smaller girl has drawn herself holding the lantern.'],
+ ['Pip|I told them you would come back. They said stones cannot talk. They also said I was making up the song.','Wren|What if the stones are wrong?','Pip|Then we can be wrong together.'],
+ ['Ilse|I used to leave a space after every entry. For corrections. Now I think I was leaving room for people.','|She turns the ledger around. A space beside your name is the width of a hand.'],
+ ['Orrin|She tied the key to a ribbon so I could find it in the dark. I remember that much.','|He looks at the water as if waiting for it to contradict him.'],
+ ['Corvin|I have spent ten years making sure no one walks through that door alone.','Wren|And if I am the one who should not go through?','Corvin|Then I suppose I finally get to break my oath.'],
+ ['|There are scratches beside the names, tiny marks made by someone learning to write.','Corvin|They taught their children the names of the dead. Then they taught the Bell to take them away.','Wren|Which was the kinder lesson?','Corvin|I have asked that question every morning.'],
+ ['Ilse|We used to light the last lamp for the person who could not come home. Nobody told us to stop. We simply forgot to begin.','|In the firelight, a small hand seems to reach for yours. It is gone before you can turn.'],
+ ['Maren|I kept your cup. I put it away whenever someone asked why I had two.','Wren|Did you ever want to tell me?','Maren|Every day. That is not the same as being brave enough.'],
+ ['Bram|I thought I had lost an apprentice. Turns out I lost the part of my life where I taught you.','|He sets down the hammer.','Bram|Whatever waits up there, you need not earn your way back here.'],
+ ['Lyra|I thought if I held on long enough, you would forget the sound and come home.','Wren|I did come home. I just took the long way.','Lyra|Then tell me about it. Tell me something that happened while I was here.']
+];
+STORY_SCENES.forEach((lines,i)=>{
+ const steps=CHAPTERS[i].steps;
+ const target=steps.find(s=>s.d&&s.d.length&&s.t==='talk') || steps.find(s=>s.d&&s.d.length);
+ if(target) target.d.push(...lines);
+});
+
 'use strict';
 const TS=16, $=s=>document.querySelector(s);
 const cv=$('#world'), cx=cv.getContext('2d');
